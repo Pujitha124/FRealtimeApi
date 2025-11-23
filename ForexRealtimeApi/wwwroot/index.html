@@ -1,0 +1,41 @@
+﻿namespace ForexRealtimeApi.wwwroot
+{
+    public class index
+    {
+    }
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Forex Prices</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+</head>
+<body>
+    <h1>Live Forex Prices</h1>
+    <table>
+        <tr>
+            <td>USD/EUR</td>
+            <td id="USD/EUR">0.0</td>
+        </tr>
+        <tr>
+            <td>GBP/USD</td>
+            <td id="GBP/USD">0.0</td>
+        </tr>
+    </table>
+
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/pricehub")  // Connect to your SignalR Hub
+            .build();
+
+        connection.on("ReceivePrice", (symbol, price) => {
+            console.log(`Price update: ${symbol} = ${price}`);
+            document.getElementById(symbol).innerText = price; // update table
+        });
+
+        connection.start()
+            .then(() => console.log("Connected to SignalR Hub"))
+            .catch(err => console.error(err.toString()));
+    </script>
+</body>
+</html>
